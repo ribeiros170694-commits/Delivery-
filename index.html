@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevFood - O seu Delivery</title>
+    <style>
+        :root {
+            --cor-principal: #ea1d2c; /* Vermelho iFood */
+            --cor-fundo: #f8f9fa;
+            --cor-card: #ffffff;
+            --texto-escuro: #3e3e3e;
+            --texto-claro: #717171;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--cor-fundo);
+            color: var(--texto-escuro);
+            padding-bottom: 100px; /* Espaço para o carrinho fixo no mobile */
+        }
+
+        /* Header */
+        header {
+            background-color: var(--cor-card);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 15px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            color: var(--cor-principal);
+            font-weight: bold;
+            font-size: 24px;
+            text-transform: lowercase;
+            font-style: italic;
+        }
+
+        /* Layout Principal */
+        .main-container {
+            max-width: 1200px;
+            margin: 20px auto;
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 20px;
+            padding: 0 20px;
+        }
+
+        @media (max-width: 850px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+            .carrinho-sidebar {
+                display: none; /* Esconde a sidebar no mobile para usar o rodapé */
+            }
+        }
+
+        /* Lista de Produtos */
+        .categoria-titulo {
+            font-size: 20px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .produtos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+        }
+
+        .produto-card {
+            background: var(--cor-card);
+            border: 1px solid #f2f2f2;
+            border-radius: 8px;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.2s;
+        }
+
+        .produto-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .produto-info {
+            flex: 1;
+            padding-right: 10px;
+        }
+
+        .produto-nome {
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .produto-desc {
+            font-size: 13px;
+            color: var(--texto-claro);
+            margin-bottom: 8px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .produto-preco {
+            color: #3f3e3e;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .produto-img {
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            object-fit: cover;
+            background-color: #eee;
+        }
+
+        /* Botões de Controle de Quantidade */
+        .controles-quantidade {
+            display: flex;
+            align-items: center;
+            background: #fff;
+            border: 1px solid #e8e9ea;
+            border-radius: 20px;
+            padding: 2px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            margin-top: 10px;
+            width: fit-content;
+        }
+
+        .btn-contagem {
+            background: none;
+            border: none;
+            color: var(--cor-principal);
+            font-size: 18px;
+            font-weight: bold;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .btn-contagem:hover {
+            background-color: #fce8e9;
+        }
+
+        .qtd-numero {
+            padding: 0 10px;
+            font-weight: 600;
+            min-width: 25px;
+            text-align: center;
+        }
+
+        /* Sidebar do Carrinho (Desktop) */
+        .carrinho-sidebar {
+            background: var(--cor-card);
+            border-radius: 8px;
+            padding: 20px;
+            height: fit-content;
+            position: sticky;
+            top: 90px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .carrinho-titulo {
+            font-size: 18px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        .carrinho-itens {
+            max-height: 240px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+
+        .carrinho-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .carrinho-item-detalhes {
+            flex: 1;
+        }
+
+        .carrinho-item-remover {
+            color: var(--cor-principal);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+
+        .carrinho-totais {
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+            margin-bottom: 20px;
+        }
+
+        .total-linha {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .total-linha.principal {
+            font-size: 18px;
+            font-weight: bold;
+            color: #000;
+        }
+
+        /* Botões de Ação do Carrinho */
+        .btn-finalizar {
+            width: 100%;
+            background-color: var(--cor-principal);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-bottom: 10px;
+        }
+
+        .btn-finalizar:hover {
+            background-color: #c51421;
+        }
+
+        .btn-limpar {
+            width: 100%;
+            background-color: transparent;
+            color: var(--texto-claro);
+            border: 1px solid #ccc;
+            padding: 10px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-limpar:hover {
+            background-color: #f1f1f1;
+            color: var(--texto-escuro);
+        }
+
+        /* Carrinho Flutuante (Mobile) */
+        .carrinho-mobile {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--cor-card);
+            box-shadow: 0 -4px 10px rgba(0,0,0,0.1);
+            padding: 15px 20px;
+            z-index: 999;
+        }
+
+        @media (max-width: 850px) {
+            .carrinho-mobile {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+        }
+
+        .carrinho-vazio-msg {
+            color: var(--texto-claro);
+            text-align: center;
+            font-size: 14px;
+            padding: 20px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-container">
+            <div class="logo">Sérgio Ribeiro Delivery food</div>
+            <div id="endereco" style="font-size: 14px; color: var(--texto-claro);">📍 Entregas Rapida</div>
+        </div>
+    </header>
+
+    <main class="main-container">
+        
+        <section>
+            <h2 class="categoria-titulo">Faça o seu Pedido</h2>
+            <div class="produtos-grid" id="lista-produtos">
+                </div>
+        </section>
+
+        <aside class="carrinho-sidebar">
+            <h3 class="carrinho-titulo">Seu Sacola</h3>
+            
+            <div id="carrinho-itens-desktop" class="carrinho-itens">
+                </div>
+
+            <div class="carrinho-totais">
+                <div class="total-linha">
+                    <span>Subtotal</span>
+                    <span id="subtotal-desktop">R$ 0,00</span>
+                </div>
+                <div class="total-linha">
+                    <span>Taxa de entrega</span>
+                    <span style="color: #58a44c; font-weight: 600;">Grátis</span>
+                </div>
+                <div class="total-linha principal">
+                    <span>Total</span>
+                    <span id="total-desktop">R$ 0,00</span>
+                </div>
+            </div>
+
+            <button class="btn-finalizar" onclick="finalizarPedido()">Finalizar Pedido</button>
+            <button class="btn-limpar" onclick="limparCarrinho()">Limpar Sacola</button>
+        </aside>
+
+    </main>
+
+    <div class="carrinho-mobile" id="barra-mobile" onclick="focarNoCarrinhoOuFinalizar()">
+        <div style="display: flex; flex-direction: column;">
+            <span style="font-size: 12px; color: var(--texto-claro);" id="qtd-mobile">0 itens</span>
+            <span style="font-size: 18px; font-weight: bold;" id="total-mobile">R$ 0,00</span>
+        </div>
+        <button class="btn-finalizar" style="width: auto; margin-bottom: 0; padding: 10px 20px;">Ver Sacola</button>
+    </div>
+
+    <script>
+        // Banco de dados dos produtos (Simulando o iFood)
+        const produtos = [
+            { id: 1, nome: "Burguer Clássico", desc: "Pão brioche, blend de carne 150g, queijo cheddar derretido e molho da casa.", preco: 28.90, img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=150" },
+            { id: 2, nome: "Batata Frita Suprema", desc: "Batata frita crocante coberta com cheddar cremoso e pedaços de bacon.", preco: 19.90, img: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=150" },
+            { id: 3, nome: "Pizza Brotinho Margherita", desc: "Molho de tomate artesanal, muçarela de búfala, tomate rodela e manjericão fresco.", preco: 24.50, img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=150" },
+            { id: 4, nome: "Combo Refri + Sobremesa", desc: "Lata de refrigerante 350ml e um mini brownie de chocolate belga.", preco: 12.00, img: "https://images.unsplash.com/photo-1551024601-bec78aea704b?w=150" }
+        ];
+
+        // Estado da aplicação (Carrinho de compras)
+        let carrinho = {};
+
+        // Inicializar e renderizar a tela de produtos
+        function carregaProdutos() {
+            const grid = document.getElementById('lista-produtos');
+            grid.innerHTML = '';
+
+            produtos.forEach(prod => {
+                const qtdAtual = carrinho[prod.id] ? carrinho[prod.id].qtd : 0;
+                
+                // Renderização condicional do botão (Se tem 0, exibe botão simples ou com contador zerado)
+                let areaControle = `
+                    <div class="controles-quantidade">
+                        <button class="btn-contagem" onclick="alterarQuantidade(${prod.id}, -1)">-</button>
+                        <span class="qtd-numero" id="qtd-prod-${prod.id}">${qtdAtual}</span>
+                        <button class="btn-contagem" onclick="alterarQuantidade(${prod.id}, 1)">+</button>
+                    </div>
+                `;
+
+                grid.innerHTML += `
+                    <div class="produto-card">
+                        <div class="produto-info">
+                            <h3 class="produto-nome">${prod.nome}</h3>
+                            <p class="produto-desc">${prod.desc}</p>
+                            <span class="produto-preco">R$ ${prod.preco.toFixed(2).replace('.', ',')}</span>
+                            ${areaControle}
+                        </div>
+                        <img src="${prod.img}" alt="${prod.nome}" class="produto-img">
+                    </div>
+                `;
+            });
+        }
+
+        // Função para Adicionar ou Remover unidades (Ação personalizada)
+        function alterarQuantidade(id, mudanca) {
+            const produto = produtos.find(p => p.id === id);
+
+            if (!carrinho[id]) {
+                if (mudanca > 0) {
+                    carrinho[id] = { ...produto, qtd: 1 };
+                }
+            } else {
+                carrinho[id].qtd += mudanca;
+                if (carrinho[id].qtd <= 0) {
+                    delete carrinho[id];
+                }
+            }
+
+            atualizarInterface();
+        }
+
+        // Remove o item completamente do carrinho através do link na sacola
+        function removerItemTotalmente(id) {
+            delete carrinho[id];
+            atualizarInterface();
+        }
+
+        // Atualiza todos os elementos visuais da tela
+        function atualizarInterface() {
+            // 1. Atualiza os números nos cards de produtos
+            produtos.forEach(prod => {
+                const elementoQtd = document.getElementById(`qtd-prod-${prod.id}`);
+                if(elementoQtd) {
+                    elementoQtd.innerText = carrinho[prod.id] ? carrinho[prod.id].qtd : 0;
+                }
+            });
+
+            // 2. Atualiza a lista da sacola (Desktop)
+            const containerItens = document.getElementById('carrinho-itens-desktop');
+            containerItens.innerHTML = '';
+
+            let totalGeral = 0;
+            let totalItensContagem = 0;
+            let chavesCarrinho = Object.keys(carrinho);
+
+            if (chavesCarrinho.length === 0) {
+                containerItens.innerHTML = `<p class="carrinho-vazio-msg">Sua sacola está vazia</p>`;
+            } else {
+                chavesCarrinho.forEach(id => {
+                    const item = carrinho[id];
+                    const subtotalItem = item.preco * item.qtd;
+                    totalGeral += subtotalItem;
+                    totalItensContagem += item.qtd;
+
+                    containerItens.innerHTML += `
+                        <div class="carrinho-item">
+                            <div class="carrinho-item-detalhes">
+                                <strong>${item.qtd}x</strong> ${item.nome}
+                                <br>
+                                <span style="color: var(--texto-claro); font-size:12px;">R$ ${subtotalItem.toFixed(2).replace('.', ',')}</span>
+                            </div>
+                            <button class="carrinho-item-remover" onclick="removerItemTotalmente(${id})">Remover</button>
+                        </div>
+                    `;
+                });
+            }
+
+            // 3. Atualiza valores de Totais (Desktop)
+            document.getElementById('subtotal-desktop').innerText = `R$ ${totalGeral.toFixed(2).replace('.', ',')}`;
+            document.getElementById('total-desktop').innerText = `R$ ${totalGeral.toFixed(2).replace('.', ',')}`;
+
+            // 4. Atualiza valores no Mobile
+            const barraMobile = document.getElementById('barra-mobile');
+            if (totalItensContagem > 0) {
+                barraMobile.style.display = 'flex';
+                document.getElementById('qtd-mobile').innerText = `${totalItensContagem} ${totalItensContagem === 1 ? 'item' : 'itens'}`;
+                document.getElementById('total-mobile').innerText = `R$ ${totalGeral.toFixed(2).replace('.', ',')}`;
+            } else {
+                barraMobile.style.display = 'none';
+            }
+        }
+
+        // Função Personalizada: Botão Limpar Pedido
+        function limparCarrinho() {
+            if (Object.keys(carrinho).length === 0) {
+                alert("Sua sacola já está vazia!");
+                return;
+            }
+            
+            if(confirm("Deseja realmente remover todos os itens da sacola?")) {
+                carrinho = {};
+                atualizarInterface();
+            }
+        }
+
+        // Função Personalizada: Botão Finalizar Pedido
+        function finalizarPedido() {
+            if (Object.keys(carrinho).length === 0) {
+                alert("Adicione pelo menos um item à sacola para finalizar o pedido!");
+                return;
+            }
+
+            let resumoTexto = "--- RESUMO DO PEDIDO ---\n\n";
+            let total = 0;
+
+            Object.keys(carrinho).forEach(id => {
+                const item = carrinho[id];
+                const valorItem = (item.preco * item.qtd);
+                resumoTexto += `${item.qtd}x ${item.nome} - R$ ${valorItem.toFixed(2).replace('.', ',')}\n`;
+                total += valorItem;
+            });
+
+            resumoTexto += `\n-----------------------\n`;
+            resumoTexto += `Total do Pedido: R$ ${total.toFixed(2).replace('.', ',')}\n`;
+            resumoTexto += `Taxa de Entrega: Grátis\n\n`;
+            resumoTexto += `Pedido enviado com sucesso para a cozinha! 🎉`;
+
+            alert(resumoTexto);
+            
+            // Limpa o carrinho após finalizar
+            carrinho = {};
+            atualizarInterface();
+        }
+
+        // Auxiliar mobile para rolar a tela ou fechar
+        function focarNoCarrinhoOuFinalizar() {
+            if (window.innerWidth <= 850) {
+                finalizarPedido();
+            }
+        }
+
+        // Inicialização do Script
+        window.onload = carregaProdutos;
+    </script>
+</body>
+</html>
